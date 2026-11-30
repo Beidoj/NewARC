@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARC Research Points planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm planning tool, exact and neutral, for any ARC applicant
+   IDEA: an engineering datasheet for a 13-point budget
+   PICTURE: Gantt of applications over a points bar chart with the 13-point limit
+   COLOUR and TYPE: cobalt title strip, white, black, pale cobalt zones; Space Grotesk + Inter
+   LAYOUT: strip, role pickers per scheme, the chart, verdicts, reference table */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#111,#e9ecf5);--mut:light-dark(#555b6b,#9aa2b8);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dbea,#2a3250);--cob:#1240e0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0}
+.strip{background:var(--cob);color:#fff;padding:22px max(5vw,16px) 20px}
+.strip h1{font-size:clamp(26px,4vw,40px);line-height:1.08;text-wrap:balance;max-width:900px}
+.strip p{margin:8px 0 0;max-width:780px;color:#dbe3ff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:24px 0 16px}
+.ctl fieldset{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:0;background:var(--zone)}
+.ctl legend{font-size:14px;font-weight:500;padding:0 4px}
+.ctl .when{font-size:13px;color:var(--mut);margin:-2px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.seg button{font:inherit;font-size:13px;min-height:36px;padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--cob);border-color:var(--cob);color:#fff}
+.seg.out button.on{background:#1d9e75;border-color:#1d9e75}
+.seg.out button.on[data-v="0"]{background:#6b7280;border-color:#6b7280}
+.seg button:focus-visible{outline:2px solid var(--cob);outline-offset:2px}
+.seg.out[hidden]{display:none}
+.fig{border:1px solid var(--line);border-radius:6px;padding:8px}
+.fig svg{display:block;width:100%;height:auto}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin:10px 2px 0}
+.key i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.verdict{margin:14px 0 0;padding:14px 16px;border-radius:6px;background:var(--zone);font-size:15px}
+.verdict ul{margin:6px 0 0;padding-left:1.2em}
+.verdict .bad{color:#c92f2f}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;margin:32px 0 40px}
+h2{font-size:22px;margin-bottom:10px}
+ul.tips{padding-left:1.2em;margin:0}ul.tips li{margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.reset{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;margin-top:4px}
+</style>
+</head>
+<body>
+<header class="strip">
+<h1>ARC Research Points planner, 2027 to 2029</h1>
+<p>Every CI has 13 points. Pick your role in each scheme and the likely outcomes to see when your points run out and which applications won't fit.</p>
+</header>
+<main class="wrap">
+<div class="ctl" id="ctl"></div>
+<button class="reset" id="reset" type="button">Clear all roles</button>
+<div class="fig" style="margin-top:16px"><svg id="tl" viewBox="0 0 760 460" role="img" aria-label="Timeline of applications and Research Points held"></svg></div>
+<div class="key"><span><i style="background:#e8a13a;opacity:.55"></i>Pending (points held)</span><span><i style="background:#1d9e75"></i>Funded (points held)</span><span><i style="background:#7f77dd;opacity:.45"></i>Legacy scheme (no points)</span><span><i style="background:#e8a13a;opacity:.9"></i>At the limit</span><span><i style="border:1px dashed #d63a3a"></i>Won’t fit</span></div>
+<div class="verdict" id="verdict" aria-live="polite"></div>
+<div class="cols">
+ <section>
+  <h2>How the rules work</h2>
+  <ul class="tips">
+   <li>Every CI and salaried CI has 13 points. Points are held from the day you submit, for the life of a funded project, and returned if the application fails.</li>
+   <li>You can't drop a role to free points, so the order you apply in matters.</li>
+   <li>Legacy grants, including DP28 and current DPs, Linkage and fellowships, cost no points.</li>
+   <li>A salaried CI can apply for another salaried role but can hold only one salary at a time.</li>
+   <li>Partner Investigators don't appear to use points, but a PI must be someone who isn't eligible to be a CI.</li>
+   <li>Initiate is limited to researchers within 5 years of their PhD (career interruptions allowed).</li>
+  </ul>
+ </section>
+ <section>
+  <h2>Points per role</h2>
+  <table>
+   <thead><tr><th>Scheme</th><th class="n">Lead</th><th class="n">Node lead</th><th class="n">CI</th><th class="n">Salaried ECR CI</th></tr></thead>
+   <tbody id="ptab"></tbody>
+  </table>
+  <p class="note">ARC indicative values; they may vary between grant opportunities. Check each scheme's guidelines.</p>
+ </section>
+</div>
+<p class="note" style="margin-bottom:40px">Opening quarters are from the ARC. Submission and outcome months for the new schemes are estimates based on legacy ARC timing (about 2 to 3 months open, about 9 months from close to outcome); the ARC has not published them. Collaborate and CIEF outcomes fall after the window shown. Prioritise points are assumed to be held from the EOI in Q4 2028; the ARC has not yet said whether an EOI uses points, and the full-application outcome falls after the window. Prepared 30 November 2026.</p>
+</main>
+<script>
+{
+const SCH=[
+ {k:'dp',n:'DP28',when:'Opens 1 Feb 2027, closes 11 May 2027',s:4,o:15,legacy:1,roles:[['Apply',0]],out:0},
+ {k:'exp',n:'Explore',when:'Opens Mar 2027',s:4,o:13,roles:[['Lead',5],['CI',3],['Salaried ECR CI',8]],out:1,sal:'Salaried ECR CI'},
+ {k:'ini',n:'Initiate Fellowship',when:'Opens Q2 2027; within 5 years of PhD',s:6,o:15,roles:[['Fellow',8]],out:1,sal:'Fellow'},
+ {k:'lm',n:'Lead and Mentor',when:'Opens Q3 2027',s:9,o:19,roles:[['Lead',7],['Salaried ECR CI',8]],out:1,sal:'Salaried ECR CI'},
+ {k:'col',n:'Collaborate',when:'Opens Q1 2028',s:15,o:24,roles:[['Lead',7],['Node lead',5],['CI',3],['Salaried ECR CI',8]],out:1,sal:'Salaried ECR CI'},
+ {k:'cief',n:'CIEF',when:'Opens Q2 2028',s:17,o:26,roles:[['Lead',4],['CI',2]],out:1},
+ {k:'bt',n:'Breakthrough',when:'Opens Q3 2028',s:21,o:30,roles:[['Lead',5],['CI',3],['Salaried ECR CI',8]],out:0,sal:'Salaried ECR CI'},
+ {k:'pri',n:'Prioritise',when:'EOI Q4 2028; full application Q2 2029',s:22,o:36,roles:[['Lead',7],['Node lead',5],['CI',3],['Salaried ECR CI',8]],out:0,sal:'Salaried ECR CI'}
+];
+const DEF={dp:'Apply',exp:'CI',lm:'Lead',bt:'Lead'};
+const S={},O={};
+function reset(all){SCH.forEach(c=>{S[c.k]=all?null:(DEF[c.k]||null);O[c.k]=c.k==='lm'?1:0;});}
+reset(false);
+const ctl=document.getElementById('ctl');
+function mkCtl(){
+ ctl.innerHTML=SCH.map(c=>'<fieldset><legend>'+c.n+'</legend><div class="when">'+c.when+'</div>'+
+  '<div class="seg" data-k="'+c.k+'">'+c.roles.map(r=>'<button type="button" data-v="'+r[0]+'">'+r[0]+(c.legacy?'':' ('+r[1]+')')+'</button>').join('')+'<button type="button" data-v="">None</button></div>'+
+  (c.out?'<div class="seg out" data-o="'+c.k+'"><button type="button" data-v="1">Funded</button><button type="button" data-v="0">Not funded</button></div>':'')+'</fieldset>').join('');
+ ctl.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{S[g.dataset.k]=b.dataset.v||null;draw();})));
+ ctl.querySelectorAll('.seg[data-o]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{O[g.dataset.o]=+b.dataset.v;draw();})));
+}
+document.getElementById('ptab').innerHTML=SCH.filter(c=>!c.legacy).map(c=>{const g=n=>{const r=c.roles.find(x=>x[0]===n);return r?r[1]:'';};
+ const lead=c.k==='ini'?g('Fellow'):g('Lead');return '<tr><td>'+c.n+(c.k==='ini'?' (fellow)':'')+'</td><td class="n">'+lead+'</td><td class="n">'+g('Node lead')+'</td><td class="n">'+g('CI')+'</td><td class="n">'+g('Salaried ECR CI')+'</td></tr>';}).join('')+'<tr><td>DP28 and other legacy schemes</td><td class="n">0</td><td class="n"></td><td class="n">0</td><td class="n"></td></tr>';
+document.getElementById('reset').addEventListener('click',()=>{reset(true);draw();});
+const X0=170,X1=745,N=36,mw=(X1-X0)/N,x=m=>X0+m*mw,ns='http://www.w3.org/2000/svg';
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function el(t,a,txt){const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;}
+const cost=c=>{const r=c.roles.find(r=>r[0]===S[c.k]);return r?r[1]:0;};
+let BL={};
+const held=(c,m)=>S[c.k]&&!BL[c.k]&&m>=c.s&&(m<c.o||!c.out||O[c.k]);
+function pts(m){return SCH.reduce((a,c)=>a+(held(c,m)?cost(c):0),0);}
+function draw(){
+ ctl.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v||null)===S[g.dataset.k])));
+ ctl.querySelectorAll('.seg[data-o]').forEach(g=>{g.hidden=!S[g.dataset.o];g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===O[g.dataset.o]));});
+ BL={};SCH.forEach(c=>{if(S[c.k]&&!c.legacy){const before=pts(c.s)-(held(c,c.s)?cost(c):0);if(before+cost(c)>13)BL[c.k]=before;}});
+ const svg=document.getElementById('tl');svg.textContent='';
+ const ink=css('--ink'),mut=css('--mut'),line=css('--line');
+ const H0=24+SCH.length*36;
+ ['2027','2028','2029'].forEach((y,i)=>{svg.appendChild(el('line',{x1:x(i*12),y1:22,x2:x(i*12),y2:H0,stroke:line}));svg.appendChild(el('text',{x:x(i*12)+4,y:16,'font-size':12,fill:mut},y));});
+ const issues=[];
+ SCH.forEach((c,i)=>{const y=28+i*36,role=S[c.k];
+  svg.appendChild(el('text',{x:8,y:y+11,'font-size':13,'font-weight':600,fill:ink},c.n));
+  if(!role){svg.appendChild(el('text',{x:8,y:y+26,'font-size':12,fill:mut},'not applying'));return;}
+  const over=c.k in BL,before=over?BL[c.k]:0;
+  svg.appendChild(el('text',{x:8,y:y+26,'font-size':12,fill:over?'#c92f2f':mut},c.legacy?'no points':role+', '+cost(c)+' points'));
+  if(over){issues.push(c.n+' ('+role+', '+cost(c)+' points) won’t fit: only '+Math.max(13-before,0)+' of 13 free when it closes.');
+   svg.appendChild(el('rect',{x:x(c.s),y:y+2,width:(c.o-c.s)*mw,height:22,rx:3,fill:'none',stroke:'#d63a3a','stroke-dasharray':'4 3'}));
+   svg.appendChild(el('text',{x:x(c.s)+5,y:y+17,'font-size':12,fill:'#c92f2f'},'needs '+cost(c)+', '+Math.max(13-before,0)+' free'));}
+  else{svg.appendChild(el('rect',{x:x(c.s),y:y+2,width:(c.o-c.s)*mw,height:22,rx:3,fill:c.legacy?'#7f77dd':'#e8a13a','fill-opacity':c.legacy?.35:.5}));
+   svg.appendChild(el('text',{x:x(c.s)+5,y:y+17,'font-size':12,fill:ink},'pending'));}
+  if(over||c.o>=N)return;
+  if(c.out&&O[c.k]){svg.appendChild(el('rect',{x:x(c.o),y:y+2,width:(N-c.o)*mw,height:22,rx:3,fill:'#1d9e75'}));svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:'#fff'},'funded, points held'));}
+  else if(c.out)svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:mut},'not funded, points back'));
+  else if(c.legacy)svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:mut},'outcome Apr to May 2028'));
+ });
+ const sal=SCH.filter(c=>c.sal&&!BL[c.k]&&S[c.k]===c.sal&&c.out&&O[c.k]&&c.o<N);
+ for(let a=0;a<sal.length;a++)for(let b=a+1;b<sal.length;b++)issues.push('Two salaried roles funded at once ('+sal[a].n+' and '+sal[b].n+'): you can hold only one salary at a time.');
+ const top=H0+30,h=112,sc=h/17;
+ svg.appendChild(el('text',{x:8,y:top+14,'font-size':13,'font-weight':600,fill:ink},'Points held'));
+ svg.appendChild(el('text',{x:8,y:top+30,'font-size':12,fill:mut},'out of 13'));
+ let peak=0;
+ for(let m=0;m<N;m++){const p=pts(m);peak=Math.max(peak,p);if(!p)continue;const bh=Math.min(p,17)*sc;
+  svg.appendChild(el('rect',{x:x(m)+.6,y:top+h-bh,width:mw-1.2,height:bh,fill:p===13?'#e8a13a':'#1d9e75','fill-opacity':.8}));}
+ const y13=top+h-13*sc;
+ svg.appendChild(el('line',{x1:X0,y1:y13,x2:X1,y2:y13,stroke:'#d63a3a','stroke-dasharray':'4 3'}));
+ svg.appendChild(el('text',{x:X1-2,y:y13-5,'font-size':12,'text-anchor':'end',fill:'#d63a3a'},'13-point limit'));
+ svg.appendChild(el('line',{x1:X0,y1:top+h,x2:X1,y2:top+h,stroke:line}));
+ svg.setAttribute('viewBox','0 0 760 '+(top+h+20));
+ const v=document.getElementById('verdict');v.textContent='';
+ const b=document.createElement('b');b.textContent=issues.length?'Doesn’t fit as planned.':'Your plan fits.';if(issues.length)b.className='bad';v.appendChild(b);
+ v.appendChild(document.createTextNode(' Peak points held: '+peak+' of 13.'));
+ if(issues.length){const ul=document.createElement('ul');issues.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});v.appendChild(ul);}
+}
+mkCtl();draw();
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+</script>
+</body>
+</html>
