@@ -33,7 +33,9 @@ h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0}
 .seg button:focus-visible{outline:2px solid var(--cob);outline-offset:2px}
 .seg.out[hidden]{display:none}
 .fig{border:1px solid var(--line);border-radius:6px;padding:8px}
-.fig svg{display:block;width:100%;height:auto}
+.fig{overflow-x:auto}
+.fig svg{display:block;width:100%;min-width:680px;height:auto}
+.scroll{overflow-x:auto}
 .key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin:10px 2px 0}
 .key i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .verdict{margin:14px 0 0;padding:14px 16px;border-radius:6px;background:var(--zone);font-size:15px}
@@ -56,7 +58,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 </header>
 <main class="wrap">
 <div class="ctl" id="ctl"></div>
-<button class="reset" id="reset" type="button">Clear all roles</button>
+<button class="reset" id="reset" type="button">Clear all roles</button> <span class="note" id="exnote">An example plan is loaded to start with.</span>
 <div class="fig" style="margin-top:16px"><svg id="tl" viewBox="0 0 760 460" role="img" aria-label="Timeline of applications and Research Points held"></svg></div>
 <div class="key"><span><i style="background:#e8a13a;opacity:.55"></i>Pending (points held)</span><span><i style="background:#1d9e75"></i>Funded (points held)</span><span><i style="background:#7f77dd;opacity:.45"></i>Legacy scheme (no points)</span><span><i style="background:#e8a13a;opacity:.9"></i>At the limit</span><span><i style="border:1px dashed #d63a3a"></i>Won’t fit</span></div>
 <div class="verdict" id="verdict" aria-live="polite"></div>
@@ -74,14 +76,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
  </section>
  <section>
   <h2>Points per role</h2>
-  <table>
+  <div class="scroll"><table>
    <thead><tr><th>Scheme</th><th class="n">Lead</th><th class="n">Node lead</th><th class="n">CI</th><th class="n">Salaried ECR CI</th></tr></thead>
    <tbody id="ptab"></tbody>
-  </table>
+  </table></div>
   <p class="note">ARC indicative values; they may vary between grant opportunities. Check each scheme's guidelines.</p>
  </section>
 </div>
-<p class="note" style="margin-bottom:40px">Opening quarters are from the ARC. Submission and outcome months for the new schemes are estimates based on legacy ARC timing (about 2 to 3 months open, about 9 months from close to outcome); the ARC has not published them. Collaborate and CIEF outcomes fall after the window shown. Prioritise points are assumed to be held from the EOI in Q4 2028; the ARC has not yet said whether an EOI uses points, and the full-application outcome falls after the window. Prepared 30 November 2026.</p>
+<p class="note" style="margin-bottom:40px">Opening quarters are from the ARC. Submission and outcome months for the new schemes are estimates based on legacy ARC timing (about 2 to 3 months open, about 9 months from close to outcome); the ARC has not published them. Breakthrough's outcome (about late 2029) is not modelled, so its points are treated as held. Prioritise points are assumed to be held from the EOI in Q4 2028; the ARC has not yet said whether an EOI uses points, and the full-application outcome falls after the window. An application that doesn't fit is treated as not submitted. Prepared 30 November 2026.</p>
 </main>
 <script>
 {
@@ -109,7 +111,7 @@ function mkCtl(){
 }
 document.getElementById('ptab').innerHTML=SCH.filter(c=>!c.legacy).map(c=>{const g=n=>{const r=c.roles.find(x=>x[0]===n);return r?r[1]:'';};
  const lead=c.k==='ini'?g('Fellow'):g('Lead');return '<tr><td>'+c.n+(c.k==='ini'?' (fellow)':'')+'</td><td class="n">'+lead+'</td><td class="n">'+g('Node lead')+'</td><td class="n">'+g('CI')+'</td><td class="n">'+g('Salaried ECR CI')+'</td></tr>';}).join('')+'<tr><td>DP28 and other legacy schemes</td><td class="n">0</td><td class="n"></td><td class="n">0</td><td class="n"></td></tr>';
-document.getElementById('reset').addEventListener('click',()=>{reset(true);draw();});
+document.getElementById('reset').addEventListener('click',()=>{reset(true);document.getElementById('exnote').textContent='';draw();});
 const X0=170,X1=745,N=36,mw=(X1-X0)/N,x=m=>X0+m*mw,ns='http://www.w3.org/2000/svg';
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 function el(t,a,txt){const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e;}
@@ -118,9 +120,9 @@ let BL={};
 const held=(c,m)=>S[c.k]&&!BL[c.k]&&m>=c.s&&(m<c.o||!c.out||O[c.k]);
 function pts(m){return SCH.reduce((a,c)=>a+(held(c,m)?cost(c):0),0);}
 function draw(){
- ctl.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v||null)===S[g.dataset.k])));
- ctl.querySelectorAll('.seg[data-o]').forEach(g=>{g.hidden=!S[g.dataset.o];g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===O[g.dataset.o]));});
  BL={};SCH.forEach(c=>{if(S[c.k]&&!c.legacy){const before=pts(c.s)-(held(c,c.s)?cost(c):0);if(before+cost(c)>13)BL[c.k]=before;}});
+ ctl.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v||null)===S[g.dataset.k])));
+ ctl.querySelectorAll('.seg[data-o]').forEach(g=>{g.hidden=!S[g.dataset.o]||(g.dataset.o in BL);g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===O[g.dataset.o]));});
  const svg=document.getElementById('tl');svg.textContent='';
  const ink=css('--ink'),mut=css('--mut'),line=css('--line');
  const H0=24+SCH.length*36;
@@ -140,6 +142,7 @@ function draw(){
   if(c.out&&O[c.k]){svg.appendChild(el('rect',{x:x(c.o),y:y+2,width:(N-c.o)*mw,height:22,rx:3,fill:'#1d9e75'}));svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:'#fff'},'funded, points held'));}
   else if(c.out)svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:mut},'not funded, points back'));
   else if(c.legacy)svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:mut},'outcome Apr to May 2028'));
+  else svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:mut},'outcome not modelled'));
  });
  const sal=SCH.filter(c=>c.sal&&!BL[c.k]&&S[c.k]===c.sal&&c.out&&O[c.k]&&c.o<N);
  for(let a=0;a<sal.length;a++)for(let b=a+1;b<sal.length;b++)issues.push('Two salaried roles funded at once ('+sal[a].n+' and '+sal[b].n+'): you can hold only one salary at a time.');
