@@ -10,16 +10,16 @@
 /* VOICE: calm planning tool, exact and neutral, for any ARC applicant
    IDEA: an engineering datasheet for a 13-point budget
    PICTURE: Gantt of applications over a points bar chart with the 13-point limit
-   COLOUR and TYPE: cobalt title strip, white, black, pale cobalt zones; Space Grotesk + Inter
+   COLOUR and TYPE: ANU palette: black strip with gold rule, white, ANU gold accents, gold-tint zones; Space Grotesk + Inter
    LAYOUT: strip, role pickers per scheme, the chart, verdicts, reference table */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#111,#e9ecf5);--mut:light-dark(#555b6b,#9aa2b8);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dbea,#2a3250);--cob:#1240e0}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#000,#f2f2f2);--mut:light-dark(#333,#b3b3b3);--zone:light-dark(#F5EDDE,#1d1912);--line:light-dark(#e3d6bd,#3a3326);--gold:#BE830E;--sel:light-dark(#000,#f2f2f2);--onsel:light-dark(#fff,#000);--pend:light-dark(#F5EDDE,#3d3018);--pendln:#BE830E;--legacy:light-dark(#d9d9d9,#3a3a3a);--bar:light-dark(#333,#bdbdbd);--err:light-dark(#a32d2d,#f08a8a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0}
-.strip{background:var(--cob);color:#fff;padding:22px max(5vw,16px) 20px}
+.strip{background:#000;color:#fff;padding:22px max(5vw,16px) 20px;border-bottom:6px solid var(--gold)}
 .strip h1{font-size:clamp(26px,4vw,40px);line-height:1.08;text-wrap:balance;max-width:900px}
-.strip p{margin:8px 0 0;max-width:780px;color:#dbe3ff}
+.strip p{margin:8px 0 0;max-width:780px;color:#F5EDDE}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:24px 0 16px}
 .ctl fieldset{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:0;background:var(--zone)}
@@ -27,10 +27,10 @@ h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0}
 .ctl .when{font-size:13px;color:var(--mut);margin:-2px 0 6px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .seg button{font:inherit;font-size:13px;min-height:36px;padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.seg button.on{background:var(--cob);border-color:var(--cob);color:#fff}
-.seg.out button.on{background:#1d9e75;border-color:#1d9e75}
-.seg.out button.on[data-v="0"]{background:#6b7280;border-color:#6b7280}
-.seg button:focus-visible{outline:2px solid var(--cob);outline-offset:2px}
+.seg button.on{background:var(--sel);border-color:var(--sel);color:var(--onsel)}
+.seg.out button.on{background:var(--gold);border-color:var(--gold);color:#000}
+.seg.out button.on[data-v="0"]{background:var(--mut);border-color:var(--mut);color:var(--onsel)}
+.seg button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .seg.out[hidden]{display:none}
 .fig{border:1px solid var(--line);border-radius:6px;padding:8px}
 .fig{overflow-x:auto}
@@ -40,7 +40,7 @@ h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0}
 .key i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .verdict{margin:14px 0 0;padding:14px 16px;border-radius:6px;background:var(--zone);font-size:15px}
 .verdict ul{margin:6px 0 0;padding-left:1.2em}
-.verdict .bad{color:#c92f2f}
+.verdict .bad{color:var(--err)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;margin:32px 0 40px}
 h2{font-size:22px;margin-bottom:10px}
 ul.tips{padding-left:1.2em;margin:0}ul.tips li{margin-bottom:8px}
@@ -60,7 +60,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <div class="ctl" id="ctl"></div>
 <button class="reset" id="reset" type="button">Clear all roles</button> <span class="note" id="exnote">An example plan is loaded to start with.</span>
 <div class="fig" style="margin-top:16px"><svg id="tl" viewBox="0 0 760 460" role="img" aria-label="Timeline of applications and Research Points held"></svg></div>
-<div class="key"><span><i style="background:#e8a13a;opacity:.55"></i>Pending (points held)</span><span><i style="background:#1d9e75"></i>Funded (points held)</span><span><i style="background:#7f77dd;opacity:.45"></i>Legacy scheme (no points)</span><span><i style="background:#e8a13a;opacity:.9"></i>At the limit</span><span><i style="border:1px dashed #d63a3a"></i>Won’t fit</span></div>
+<div class="key"><span><i style="background:var(--pend);border:1px solid var(--gold)"></i>Pending (points held)</span><span><i style="background:var(--gold)"></i>Funded (points held)</span><span><i style="background:var(--legacy)"></i>Legacy scheme (no points)</span><span><i style="background:var(--bar)"></i>Points held</span><span><i style="background:var(--gold)"></i>At the limit</span><span><i style="border:1px dashed var(--err)"></i>Won’t fit</span></div>
 <div class="verdict" id="verdict" aria-live="polite"></div>
 <div class="cols">
  <section>
@@ -83,7 +83,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
   <p class="note">ARC indicative values; they may vary between grant opportunities. Check each scheme's guidelines.</p>
  </section>
 </div>
-<p class="note" style="margin-bottom:40px">Opening quarters are from the ARC. Submission and outcome months for the new schemes are estimates based on legacy ARC timing (about 2 to 3 months open, about 9 months from close to outcome); the ARC has not published them. Breakthrough's outcome (about late 2029) is not modelled, so its points are treated as held. Prioritise points are assumed to be held from the EOI in Q4 2028; the ARC has not yet said whether an EOI uses points, and the full-application outcome falls after the window. An application that doesn't fit is treated as not submitted. Prepared 30 November 2026.</p>
+<p class="note" style="margin-bottom:40px">Opening quarters are from the ARC. Submission and outcome months for the new schemes are estimates based on legacy ARC timing (about 2 to 3 months open, about 9 months from close to outcome); the ARC has not published them. Breakthrough's outcome (about late 2029) is not modelled, so its points are treated as held (shown as &ldquo;outcome later&rdquo;). Prioritise points are assumed to be held from the EOI in Q4 2028; the ARC has not yet said whether an EOI uses points, and the full-application outcome falls after the window. An application that doesn't fit is treated as not submitted. Prepared 30 November 2026.</p>
 </main>
 <script>
 {
@@ -124,7 +124,7 @@ function draw(){
  ctl.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v||null)===S[g.dataset.k])));
  ctl.querySelectorAll('.seg[data-o]').forEach(g=>{g.hidden=!S[g.dataset.o]||(g.dataset.o in BL);g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===O[g.dataset.o]));});
  const svg=document.getElementById('tl');svg.textContent='';
- const ink=css('--ink'),mut=css('--mut'),line=css('--line');
+ const ink=css('--ink'),mut=css('--mut'),line=css('--line'),gold='#BE830E',pend=css('--pend'),leg=css('--legacy'),bar=css('--bar'),err=css('--err');
  const H0=24+SCH.length*36;
  ['2027','2028','2029'].forEach((y,i)=>{svg.appendChild(el('line',{x1:x(i*12),y1:22,x2:x(i*12),y2:H0,stroke:line}));svg.appendChild(el('text',{x:x(i*12)+4,y:16,'font-size':12,fill:mut},y));});
  const issues=[];
@@ -132,17 +132,17 @@ function draw(){
   svg.appendChild(el('text',{x:8,y:y+11,'font-size':13,'font-weight':600,fill:ink},c.n));
   if(!role){svg.appendChild(el('text',{x:8,y:y+26,'font-size':12,fill:mut},'not applying'));return;}
   const over=c.k in BL,before=over?BL[c.k]:0;
-  svg.appendChild(el('text',{x:8,y:y+26,'font-size':12,fill:over?'#c92f2f':mut},c.legacy?'no points':role+', '+cost(c)+' points'));
+  svg.appendChild(el('text',{x:8,y:y+26,'font-size':12,fill:over?err:mut},c.legacy?'no points':role+', '+cost(c)+' points'));
   if(over){issues.push(c.n+' ('+role+', '+cost(c)+' points) won’t fit: only '+Math.max(13-before,0)+' of 13 free when it closes.');
-   svg.appendChild(el('rect',{x:x(c.s),y:y+2,width:(c.o-c.s)*mw,height:22,rx:3,fill:'none',stroke:'#d63a3a','stroke-dasharray':'4 3'}));
-   svg.appendChild(el('text',{x:x(c.s)+5,y:y+17,'font-size':12,fill:'#c92f2f'},'needs '+cost(c)+', '+Math.max(13-before,0)+' free'));}
-  else{svg.appendChild(el('rect',{x:x(c.s),y:y+2,width:(c.o-c.s)*mw,height:22,rx:3,fill:c.legacy?'#7f77dd':'#e8a13a','fill-opacity':c.legacy?.35:.5}));
+   svg.appendChild(el('rect',{x:x(c.s),y:y+2,width:(c.o-c.s)*mw,height:22,rx:3,fill:'none',stroke:err,'stroke-dasharray':'4 3'}));
+   svg.appendChild(el('text',{x:x(c.s)+5,y:y+17,'font-size':12,fill:err},'needs '+cost(c)+', '+Math.max(13-before,0)+' free'));}
+  else{svg.appendChild(el('rect',{x:x(c.s),y:y+2,width:(c.o-c.s)*mw,height:22,rx:3,fill:c.legacy?leg:pend,stroke:c.legacy?'none':gold,'stroke-width':.8}));
    svg.appendChild(el('text',{x:x(c.s)+5,y:y+17,'font-size':12,fill:ink},'pending'));}
   if(over||c.o>=N)return;
-  if(c.out&&O[c.k]){svg.appendChild(el('rect',{x:x(c.o),y:y+2,width:(N-c.o)*mw,height:22,rx:3,fill:'#1d9e75'}));svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:'#fff'},'funded, points held'));}
+  if(c.out&&O[c.k]){svg.appendChild(el('rect',{x:x(c.o),y:y+2,width:(N-c.o)*mw,height:22,rx:3,fill:gold}));svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:'#000'},'funded, points held'));}
   else if(c.out)svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:mut},'not funded, points back'));
   else if(c.legacy)svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:mut},'outcome Apr to May 2028'));
-  else svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:mut},'outcome not modelled'));
+  else svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:mut},'outcome later'));
  });
  const sal=SCH.filter(c=>c.sal&&!BL[c.k]&&S[c.k]===c.sal&&c.out&&O[c.k]&&c.o<N);
  for(let a=0;a<sal.length;a++)for(let b=a+1;b<sal.length;b++)issues.push('Two salaried roles funded at once ('+sal[a].n+' and '+sal[b].n+'): you can hold only one salary at a time.');
@@ -151,10 +151,10 @@ function draw(){
  svg.appendChild(el('text',{x:8,y:top+30,'font-size':12,fill:mut},'out of 13'));
  let peak=0;
  for(let m=0;m<N;m++){const p=pts(m);peak=Math.max(peak,p);if(!p)continue;const bh=Math.min(p,17)*sc;
-  svg.appendChild(el('rect',{x:x(m)+.6,y:top+h-bh,width:mw-1.2,height:bh,fill:p===13?'#e8a13a':'#1d9e75','fill-opacity':.8}));}
+  svg.appendChild(el('rect',{x:x(m)+.6,y:top+h-bh,width:mw-1.2,height:bh,fill:p===13?gold:bar}));}
  const y13=top+h-13*sc;
- svg.appendChild(el('line',{x1:X0,y1:y13,x2:X1,y2:y13,stroke:'#d63a3a','stroke-dasharray':'4 3'}));
- svg.appendChild(el('text',{x:X1-2,y:y13-5,'font-size':12,'text-anchor':'end',fill:'#d63a3a'},'13-point limit'));
+ svg.appendChild(el('line',{x1:X0,y1:y13,x2:X1,y2:y13,stroke:err,'stroke-dasharray':'4 3'}));
+ svg.appendChild(el('text',{x:X1-2,y:y13-5,'font-size':12,'text-anchor':'end',fill:err},'13-point limit'));
  svg.appendChild(el('line',{x1:X0,y1:top+h,x2:X1,y2:top+h,stroke:line}));
  svg.setAttribute('viewBox','0 0 760 '+(top+h+20));
  const v=document.getElementById('verdict');v.textContent='';
