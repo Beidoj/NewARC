@@ -69,7 +69,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
   <ul class="tips">
    <li>Every CI and salaried CI has 13 points. Points are held from the day you submit, for the life of a funded project, and returned if the application fails.</li>
    <li>You can't drop a role to free points, so the order you apply in matters.</li>
-   <li>In this planner, "Outcome unknown" keeps the points held (the cautious assumption). Click a selected role again to clear it.</li>
+   <li>Each outcome starts as "Pending" until you choose Funded or Not funded; pending keeps the points held (the cautious assumption). Click a selected role again to clear it.</li>
    <li>Legacy grants, including DP28 and current DPs, Linkage and fellowships, cost no points.</li>
    <li>A salaried CI can apply for another salaried role but can hold only one salary at a time.</li>
    <li>Partner Investigators don't appear to use points, but a PI must be someone who isn't eligible to be a CI.</li>
@@ -107,7 +107,7 @@ const ctl=document.getElementById('ctl');
 function mkCtl(){
  ctl.innerHTML=SCH.map(c=>'<fieldset><legend>'+c.n+'</legend><div class="when">'+c.when+'</div>'+
   '<div class="seg" data-k="'+c.k+'">'+c.roles.map(r=>'<button type="button" data-v="'+r[0]+'">'+r[0]+(c.legacy?'':' ('+r[1]+')')+'</button>').join('')+'<button type="button" data-v="">None</button></div>'+
-  (c.out?'<div class="seg out" data-o="'+c.k+'"><button type="button" data-v="2">Outcome unknown</button><button type="button" data-v="1">Funded</button><button type="button" data-v="0">Not funded</button></div>':'')+'</fieldset>').join('');
+  (c.out?'<div class="seg out" data-o="'+c.k+'"><button type="button" data-v="2">Pending</button><button type="button" data-v="1">Funded</button><button type="button" data-v="0">Not funded</button></div>':'')+'</fieldset>').join('');
  ctl.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v||null;S[g.dataset.k]=(S[g.dataset.k]===v)?null:v;draw();})));
  ctl.querySelectorAll('.seg[data-o]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{O[g.dataset.o]=+b.dataset.v;draw();})));
 }
@@ -141,7 +141,7 @@ function draw(){
   else{svg.appendChild(el('rect',{x:x(c.s),y:y+2,width:(c.o-c.s)*mw,height:22,rx:3,fill:c.legacy?leg:pend,stroke:c.legacy?'none':gold,'stroke-width':.8}));
    svg.appendChild(el('text',{x:x(c.s)+5,y:y+17,'font-size':12,fill:ink},'pending'));}
   if(over||c.o>=N)return;
-  if(c.out&&O[c.k]===2){svg.appendChild(el('rect',{x:x(c.o),y:y+2,width:(N-c.o)*mw,height:22,rx:3,fill:pend,stroke:gold,'stroke-width':.8,'stroke-dasharray':'3 3'}));svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:ink},(N-c.o)>8?'outcome unknown, points held':'unknown'));}
+  if(c.out&&O[c.k]===2){svg.appendChild(el('rect',{x:x(c.o),y:y+2,width:(N-c.o)*mw,height:22,rx:3,fill:pend,stroke:gold,'stroke-width':.8,'stroke-dasharray':'3 3'}));svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:ink},(N-c.o)>8?'result pending, points held':'pending'));}
   else if(c.out&&O[c.k]===1){svg.appendChild(el('rect',{x:x(c.o),y:y+2,width:(N-c.o)*mw,height:22,rx:3,fill:gold}));svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:'#000'},'funded, points held'));}
   else if(c.out)svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:mut},'not funded, points back'));
   else if(c.legacy)svg.appendChild(el('text',{x:x(c.o)+5,y:y+17,'font-size':12,fill:mut},'outcome Apr to May 2028'));
